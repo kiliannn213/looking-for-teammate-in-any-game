@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synapse – Közösségi Csoportok</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Értesítések tárolója -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- HITELESÍTÉSI NÉZET (Bejelentkezés / Regisztráció) -->
+    <div id="auth-screen" class="auth-screen">
+        <div class="auth-card glass">
+            <div class="auth-header">
+                <div class="logo-container animate-pulse">
+                    <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <h1>Synapse</h1>
+                <p>Kapcsolódj, beszélgess és alkoss csoportokat!</p>
+            </div>
+
+            <!-- Tabok -->
+            <div class="auth-tabs">
+                <button id="tab-login-btn" class="tab-btn active" onclick="switchAuthTab('login')">Bejelentkezés</button>
+                <button id="tab-register-btn" class="tab-btn" onclick="switchAuthTab('register')">Regisztráció</button>
+            </div>
+
+            <!-- Bejelentkező űrlap -->
+            <form id="login-form" class="auth-form active-form" onsubmit="handleLogin(event)">
+                <div class="input-group">
+                    <label for="login-username">Felhasználónév</label>
+                    <input type="text" id="login-username" required placeholder="pl. Kilián" autocomplete="username">
+                </div>
+                <div class="input-group">
+                    <label for="login-password">Jelszó</label>
+                    <input type="password" id="login-password" required placeholder="••••••••" autocomplete="current-password">
+                </div>
+                <button type="submit" class="submit-btn">Belépés</button>
+            </form>
+
+            <!-- Regisztrációs űrlap -->
+            <form id="register-form" class="auth-form" onsubmit="handleRegister(event)">
+                <div class="input-group">
+                    <label for="register-username">Felhasználónév</label>
+                    <input type="text" id="register-username" required placeholder="Hossza: 3-20 karakter" autocomplete="username">
+                </div>
+                <div class="input-group">
+                    <label for="register-password">Jelszó</label>
+                    <input type="password" id="register-password" required placeholder="Válassz egy biztonságos jelszót" autocomplete="new-password">
+                </div>
+                <div class="input-group">
+                    <label for="register-bio">Rövid bemutatkozás</label>
+                    <input type="text" id="register-bio" placeholder="pl. Szeretek kódolni és zenét hallgatni.">
+                </div>
+                
+                <!-- Avatar színválasztó -->
+                <div class="input-group">
+                    <label>Profilod színe</label>
+                    <div class="color-picker-wrapper">
+                        <input type="hidden" id="register-avatar-color" value="#8b5cf6">
+                        <div class="color-options">
+                            <div class="color-dot selected" style="background-color: #8b5cf6;" onclick="selectColor(this, '#8b5cf6')"></div>
+                            <div class="color-dot" style="background-color: #3b82f6;" onclick="selectColor(this, '#3b82f6')"></div>
+                            <div class="color-dot" style="background-color: #10b981;" onclick="selectColor(this, '#10b981')"></div>
+                            <div class="color-dot" style="background-color: #f59e0b;" onclick="selectColor(this, '#f59e0b')"></div>
+                            <div class="color-dot" style="background-color: #ef4444;" onclick="selectColor(this, '#ef4444')"></div>
+                            <div class="color-dot" style="background-color: #ec4899;" onclick="selectColor(this, '#ec4899')"></div>
+                            <div class="color-dot" style="background-color: #06b6d4;" onclick="selectColor(this, '#06b6d4')"></div>
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn">Fiók létrehozása</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- FŐ ALKALMAZÁS NÉZET (Bejelentkezés után) -->
+    <div id="app-screen" class="app-screen hidden">
+        <!-- Oldalsáv (Sidebar) -->
+        <aside class="sidebar glass">
+            <div class="sidebar-logo">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>Synapse</span>
+            </div>
+
+            <!-- Felhasználói kártya -->
+            <div class="user-profile-badge">
+                <div id="user-avatar" class="user-avatar-circle">U</div>
+                <div class="user-info">
+                    <div id="user-display-name" class="username">Felhasználó</div>
+                    <div id="user-display-bio" class="bio">Online</div>
+                </div>
+            </div>
+
+            <!-- Navigációs menü -->
+            <nav class="sidebar-nav">
+                <button id="nav-dashboard" class="nav-link active" onclick="switchView('dashboard')">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                    Kezdőlap
+                </button>
+                <button id="nav-groups" class="nav-link" onclick="switchView('groups')">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    Csoportok
+                </button>
+                <button id="nav-users" class="nav-link" onclick="switchView('users')">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+                    Felhasználók
+                </button>
+                <button id="nav-profile" class="nav-link" onclick="switchView('profile')">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    Profil Beállítások
+                </button>
+            </nav>
+
+            <button class="logout-btn" onclick="handleLogout()">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                Kijelentkezés
+            </button>
+        </aside>
+
+        <!-- Fő tartalom -->
+        <main class="main-content">
+            
+            <!-- KEZDŐLAP NÉZET -->
+            <section id="view-dashboard" class="content-view active-view">
+                <div class="view-header">
+                    <h2>Kezdőlap</h2>
+                    <p id="welcome-text">Üdvözöljük a Synapse-on!</p>
+                </div>
+
+                <!-- Dashboard statisztikák -->
+                <div class="stats-grid">
+                    <div class="stat-card glass">
+                        <div class="stat-icon" style="color: #8b5cf6;">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                        </div>
+                        <div class="stat-value" id="stat-total-users">0</div>
+                        <div class="stat-label">Regisztrált tag</div>
+                    </div>
+                    <div class="stat-card glass">
+                        <div class="stat-icon" style="color: #10b981;">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        </div>
+                        <div class="stat-value" id="stat-total-groups">0</div>
+                        <div class="stat-label">Aktív csoport</div>
+                    </div>
+                    <div class="stat-card glass">
+                        <div class="stat-icon" style="color: #3b82f6;">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        </div>
+                        <div class="stat-value">Aktív</div>
+                        <div class="stat-label">Munkamenet állapota</div>
+                    </div>
+                </div>
+
+                <!-- Kezdőlap panelek -->
+                <div class="dashboard-panels">
+                    <div class="panel-card glass">
+                        <h3>Mi az a Synapse?</h3>
+                        <p>Ez egy lokális közösségi hub és üzenetküldő alkalmazás, ahol saját csoportokat hozhatsz létre, csatlakozhatsz mások által alapított szobákhoz, és beszélgethetsz a regisztrált felhasználókkal.</p>
+                        <div class="dashboard-actions">
+                            <button class="btn-primary" onclick="switchView('groups')">Csoportok böngészése</button>
+                            <button class="btn-secondary" onclick="switchView('users')">Tagok megtekintése</button>
+                        </div>
+                    </div>
+                    
+                    <div class="panel-card glass">
+                        <h3>Gyors Elérhetőség</h3>
+                        <p>Nyisd meg ezt az oldalt egy másik böngészőfülön vagy inkognitó módban, regisztrálj egy másik felhasználót, és próbáld ki az üzenetküldést valós időben!</p>
+                        <div class="tip-box">
+                            <strong>Tipp:</strong> Ha azonos hálózaton vagy, a telefonodról is elérheted ezt az oldalt a géped helyi IP-címével!
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CSOPORTOK NÉZET -->
+            <section id="view-groups" class="content-view">
+                <div class="view-header flex-header">
+                    <div>
+                        <h2>Csoportok</h2>
+                        <p>Böngészd a meglévő csatornákat vagy alapíts egy újat!</p>
+                    </div>
+                    <button class="btn-primary" onclick="openCreateGroupModal()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Csoport Létrehozása
+                    </button>
+                </div>
+
+                <!-- Csoportok listája -->
+                <div id="groups-grid" class="groups-grid">
+                    <!-- Dinamikusan generálva -->
+                    <div class="loading-indicator">Csoportok betöltése...</div>
+                </div>
+            </section>
+
+            <!-- FELHASZNÁLÓK NÉZET -->
+            <section id="view-users" class="content-view">
+                <div class="view-header">
+                    <h2>Közösségi Tagok</h2>
+                    <p>Ismerd meg a Synapse hálózat többi felhasználóját!</p>
+                </div>
+
+                <!-- Felhasználók listája -->
+                <div id="users-grid" class="users-grid">
+                    <!-- Dinamikusan generálva -->
+                    <div class="loading-indicator">Tagok betöltése...</div>
+                </div>
+            </section>
+
+            <!-- PROFIL NÉZET -->
+            <section id="view-profile" class="content-view">
+                <div class="view-header">
+                    <h2>Profilom és Beállítások</h2>
+                    <p>Tekintsd meg a fiókadataidat.</p>
+                </div>
+
+                <div class="profile-card glass">
+                    <div class="profile-main-info">
+                        <div id="profile-avatar" class="profile-avatar-large">U</div>
+                        <div class="profile-text">
+                            <h3 id="profile-username">Felhasználónév</h3>
+                            <p id="profile-bio" class="profile-bio-text">Rövid bemutatkozás...</p>
+                            <span class="badge">Aktív munkamenet</span>
+                        </div>
+                    </div>
+                    
+                    <div class="profile-details-list">
+                        <div class="detail-item">
+                            <span class="label">Rendszer szerepkör</span>
+                            <span class="value">Felhasználó</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">Fiók regisztráció</span>
+                            <span class="value" id="profile-created-at">Töltés...</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">Kiszolgáló állapota</span>
+                            <span class="value text-success">Kapcsolódva (Localhost)</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CSEVEGŐ/CHAT NÉZET -->
+            <section id="view-chat" class="content-view chat-view-container">
+                <!-- Chat fejléc -->
+                <div class="chat-header">
+                    <button class="back-to-groups-btn" onclick="switchView('groups')">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                    </button>
+                    <div class="chat-title-info">
+                        <h3 id="chat-group-name">Csoport neve</h3>
+                        <p id="chat-group-description">Csoport leírása...</p>
+                    </div>
+                    <div class="chat-meta">
+                        <span class="member-count-tag">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                            <span id="chat-group-members">0</span> tag
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Üzenetek zónája -->
+                <div id="chat-messages-area" class="chat-messages-area">
+                    <!-- Ide jönnek az üzenetek dinamikusan -->
+                </div>
+
+                <!-- Chat beviteli mező -->
+                <form id="chat-input-form" class="chat-input-area" onsubmit="handleSendMessage(event)">
+                    <input type="hidden" id="chat-current-group-id">
+                    <input type="text" id="chat-message-input" required placeholder="Írj egy üzenetet a csoportba..." autocomplete="off">
+                    <button type="submit" class="send-btn">
+                        <span>Küldés</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    </button>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <!-- CSOPORT LÉTREHOZÁSA MODAL -->
+    <div id="create-group-modal" class="modal-overlay hidden">
+        <div class="modal-card glass animate-slide-up">
+            <div class="modal-header">
+                <h3>Új Csoport Létrehozása</h3>
+                <button class="close-modal-btn" onclick="closeCreateGroupModal()">&times;</button>
+            </div>
+            <form onsubmit="handleCreateGroup(event)">
+                <div class="input-group">
+                    <label for="new-group-name">Csoport neve</label>
+                    <input type="text" id="new-group-name" required placeholder="pl. Gaming szoba, Programozás sarok">
+                </div>
+                <div class="input-group">
+                    <label for="new-group-desc">Leírás</label>
+                    <textarea id="new-group-desc" rows="3" placeholder="Miről szól ez a csoport?"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeCreateGroupModal()">Mégse</button>
+                    <button type="submit" class="btn-primary">Létrehozás</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
